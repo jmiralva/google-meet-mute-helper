@@ -46,6 +46,8 @@
   }
 
   function findAndHidePopups() {
+    if (!extensionEnabled) return;
+
     // Strategy 1: Target the specific dialog structure from the DOM sample
     // Look for dialogs with the "Microphone muted by system" text
     document.querySelectorAll('[role="dialog"], [role="alert"], [role="alertdialog"]').forEach(el => {
@@ -195,6 +197,18 @@
 
   function stopObserver() {
     observer.disconnect();
+
+    // Remove hiding styles and restore any previously hidden elements
+    const styleEl = document.getElementById('google-meet-mute-helper-styles');
+    if (styleEl) styleEl.remove();
+
+    document.querySelectorAll('.google-meet-mute-helper-hidden').forEach(el => {
+      el.classList.remove('google-meet-mute-helper-hidden');
+      el.style.removeProperty('display');
+      el.style.removeProperty('visibility');
+      el.removeAttribute('aria-hidden');
+    });
+
     console.log('[Google Meet Mute Helper] Observer stopped - extension paused');
   }
 
